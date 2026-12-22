@@ -60,6 +60,10 @@
                     <input id="optionCreateDeveloperUpgrades" type="checkbox">
                     <label for="optionCreateDeveloperUpgrades">Create Developer Upgrades</label>
                 </td>
+                <td>
+                    <input id="optionOldFormat" type="checkbox">
+                    <label for="optionOldFormat">Use Old Mockups Format</label>
+                </td>
             </tr>
         </table>
 
@@ -74,18 +78,23 @@
             */
 
 
+            const optionOldFormat = document.getElementById("optionOldFormat")
             const optionDecimalSnapping = document.getElementById("optionDecimalSnapping")
             const optionMathReadability = document.getElementById("optionMathReadability")
             const optionConvertCustomColorsToHex = document.getElementById("optionConvertCustomColorsToHex")
             const textOptionPrefix = document.getElementById("textOptionPrefix")
             const optionCreateDeveloperUpgrades = document.getElementById("optionCreateDeveloperUpgrades")
 
+            let oldFormat = false
             let decimalSnapping = false
             let mathReadability = false
             let convertCustomColorsToHex = true
             let prefix = ""
             let createDeveloperUpgrades = false
 
+            optionOldFormat.addEventListener("change", () => {
+                oldFormat = optionOldFormat.checked
+            });
             optionDecimalSnapping.addEventListener("change", () => {
                 decimalSnapping = optionDecimalSnapping.checked
             });
@@ -316,14 +325,14 @@
                     mockupId: entry.mockupIndex,
                     name: entry.name ?? "",
                     color: entry.color,
-                    shapeKind: entry.shape ?? 0,
+                    shapeKind: oldFormat ? entry.shape : (entry.shape.path ? entry.shape.path : (entry.shape.sides / (entry.shape.star ? -1 : 1))) ?? 0,
                     upgrades: (entry.upgrades || []).map(upgrade => ({
                         rank: upgrade.tier,
                         mockupId: upgrade.mockupIndex
                     })),
                     cannons: (entry.guns || []).map(gun => ({
-                        xOffset: gun.x,
-                        circleOffset: gun.y,
+                        xOffset: oldFormat ? gun.x : gun.offset,
+                        circleOffset: oldFormat ? gun.y : gun.direction,
                         width: gun.length,
                         height: gun.width,
                         slant: gun.aspect,
@@ -338,9 +347,9 @@
                         outerRotation: turret.angle
                     })),
                     entity: {
-                        entityType: entry.entityType,
-                        shootsType: entry.shootsType,
-                        path: entry.path
+                        size: oldFormat ? entry.entityType : entry.size,
+                        bulletType: oldFormat ? entry.shootsType : entry.bulletType,
+                        path: oldFormat ? entry.path : entry.shape.path
                     }
                 }))
             }
@@ -470,8 +479,8 @@
                     const obj = {
                         mockupId: raw.mockupId,
                         id: mockupIdToGeneratedId[raw.mockupId],
-                        SIZE: raw.entity['entityType'],
-                        STAT_NAMES: raw.entity['shootsType'],
+                        SIZE: raw.entity['size'],
+                        STAT_NAMES: raw.entity['bulletType'],
                         LABEL: raw.name,
                         COLOR: raw.color,
                         SHAPE: raw.shapeKind == 2048 ? raw.entity['path'] : raw.shapeKind > 1024 ? -(raw.shapeKind - 1024) : (raw.shapeKind > 512 ? (raw.shapeKind - 512) + 0.5 : raw.shapeKind),
