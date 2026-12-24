@@ -343,7 +343,7 @@
                         scale: turret.scale,
                         offset: turret.offset,
                         innerRotation: turret.direction,
-                        renderOnTop: !!turret.renderOnTop,
+                        layer: oldFormat ? turret.renderOnTop : turret.layer,
                         outerRotation: turret.angle
                     })),
                     entity: {
@@ -395,7 +395,7 @@
                     const sizeValue = linkedRaw.scale * 20
                     const angleOfRotation = linkedRaw.outerRotation
                     const angleValue = angleOfRotation * 180 / Math.PI
-                    const layerValue = linkedRaw.renderOnTop ? 1 : 0
+                    const layerValue = linkedRaw.layer
 
                     const sineOfRotation = Math.sin(angleOfRotation)
                     const cosineOfRotation = Math.cos(angleOfRotation)
